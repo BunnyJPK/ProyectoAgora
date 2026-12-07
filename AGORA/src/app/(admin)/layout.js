@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }) {
   const eventos = await listarMisEventos();
 
   return (
-    <AdminShell eventos={eventos} nombreOrganizador={nombreOrganizador}>
+    <AdminShell eventos={eventos} nombreOrganizador={nombreOrganizador} usuarioId={user.id}>
       {children}
     </AdminShell>
   );

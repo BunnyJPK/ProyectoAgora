@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { iniciarLector } from "../../lib/acceso/lectorQR";
 import AlertMessage from "../ui/AlertMessage";
 
 function MarcoEscaneo({ className = "" }) {
@@ -32,7 +33,7 @@ function mensajeDeCamara(error) {
   }
 }
 
-export default function CameraScanner({ pausado = false }) {
+export default function CameraScanner({ pausado = false, alDetectar }) {
   const [estado, setEstado] = useState("inactiva");
   const [error, setError] = useState("");
   const flujoRef = useRef(null);
@@ -99,6 +100,14 @@ export default function CameraScanner({ pausado = false }) {
     };
   }, [estado, pausado]);
 
+  useEffect(() => {
+    if (estado !== "activa" || pausado) return;
+    return iniciarLector(() => {
+      const movil = videoMovilRef.current;
+      return movil?.getClientRects().length ? movil : videoEscritorioRef.current;
+    }, alDetectar);
+  }, [estado, pausado, alDetectar]);
+
   // Libera la cámara cuando se abandona la página o se oculta la pestaña.
   useEffect(() => {
     const alOcultar = () => {
@@ -137,7 +146,7 @@ export default function CameraScanner({ pausado = false }) {
           <button
             type="button"
             onClick={activarCamara}
-            disabled={iniciando}
+            disabled={iniciando || pausado}
             className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-coral px-7 text-sm font-bold text-[#2a0920] transition-colors hover:bg-[#ff8278] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
           >
             <i className={iniciando ? "icon-spin1" : "icon-camera"} aria-hidden="true" />

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { crearClienteAdmin } from "../lib/supabase/admin";
-import { createClient } from "../lib/supabase/server";
+import { autorizarEvento } from "../lib/supabase/acceso";
 
 const codigoValido = /^[0-9a-f]{12}$/i;
 const uuidValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -137,23 +137,12 @@ export async function buscarAcreditacionPublica(codigo) {
 export async function listarAsistentesDelEvento(eventoId) {
   if (!uuidValido.test(String(eventoId))) return [];
 
-  const supabase = await createClient();
-  const { data: { user }, error: errorUsuario } = await supabase.auth.getUser();
+  const catalogo = await obtenerCatalogoDelEvento(eventoId);
+  return catalogo.asistentes;
+}
 
-  if (errorUsuario || !user) {
-    throw new Error("Debes iniciar sesión para consultar asistentes.");
-  }
-
-  const { data: evento, error: errorEvento } = await supabase
-    .from("eventos")
-    .select("id")
-    .eq("id", eventoId)
-    .eq("organizador_id", user.id)
-    .maybeSingle();
-
-  if (errorEvento || !evento) {
-    throw new Error("No tienes acceso a este evento.");
-  }
+export async function obtenerCatalogoDelEvento(eventoId) {
+  const { supabase, usuarioId } = await autorizarEvento(eventoId);
 
   const asistentes = [];
   const checkins = [];
@@ -198,11 +187,12 @@ export async function listarAsistentesDelEvento(eventoId) {
 
   const presentes = new Set(checkins.map((entrada) => entrada.asistente_id));
 
-  return asistentes.map((asistente) => ({
+  const lista = asistentes.map((asistente) => ({
     id: asistente.id,
     nombre: asistente.nombre_completo,
     correo: asistente.correo,
     presente: presentes.has(asistente.id),
     qrToken: asistente.qr_token,
   }));
+  return { usuarioId, eventoId, asistentes: lista };
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 
 export default function MobileHeader({ abrirMenu, menuAbierto }) {
   return (
@@ -13,9 +13,9 @@ export default function MobileHeader({ abrirMenu, menuAbierto }) {
       >
         <i className="icon-menu" aria-hidden="true" />
       </button>
-      <Link href="/eventos" aria-label="Ir a Mis eventos">
+      <a href="/eventos" aria-label="Ir a Mis eventos">
         <img src="/brand/agora_logo_main.png" alt="ÁGORA" className="block w-[126px]" />
-      </Link>
+      </a>
     </header>
   );
 }

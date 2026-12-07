@@ -1,6 +1,6 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import EventCard from "./EventCard";
 
@@ -33,13 +33,13 @@ export default function EventList({ eventos }) {
             className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-ciruela outline-none placeholder:text-[#ad9ca3]"
           />
         </label>
-        <Link
+        <a
           href="/eventos/nuevo"
           className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-coral px-6 text-[13px] font-bold text-white transition-colors hover:bg-[#ed5d52] sm:w-auto"
         >
           <i className="icon-plus" aria-hidden="true" />
           Crear nuevo evento
-        </Link>
+        </a>
       </div>
 
       {eventosFiltrados.length > 0 ? (
@@ -62,13 +62,13 @@ export default function EventList({ eventos }) {
               : "Crea tu primer evento para comenzar a gestionar registros y accesos."}
           </p>
           {!busqueda && (
-            <Link
+            <a
               href="/eventos/nuevo"
               className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-coral px-6 text-sm font-semibold text-white transition-colors hover:bg-[#ed5d52]"
             >
               <i className="icon-plus" aria-hidden="true" />
               Crear mi primer evento
-            </Link>
+            </a>
           )}
         </div>
       )}

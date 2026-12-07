@@ -1,4 +1,4 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 import { formatearFecha } from "../../lib/fecha";
 
 export default function EventPageHeader({ evento, titulo, descripcion, mostrarDatos = true }) {
@@ -7,15 +7,15 @@ export default function EventPageHeader({ evento, titulo, descripcion, mostrarDa
   return (
     <header>
       <nav aria-label="Ruta de navegación" className="mb-5 text-xs leading-5 text-[#9b818b]">
-        <Link href="/eventos" className="hover:underline">Mis eventos</Link>
+        <a href="/eventos" className="hover:underline">Mis eventos</a>
         <span aria-hidden="true"> › </span>
-        <Link href={ruta} className="hover:underline">{evento.nombre}</Link>
+        <a href={ruta} className="hover:underline">{evento.nombre}</a>
         <span aria-hidden="true"> › </span>{titulo}
       </nav>
-      <Link href={ruta} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ciruela hover:underline">
+      <a href={ruta} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ciruela hover:underline">
         <i className="icon-left-open-big text-xs" aria-hidden="true" />
         Volver al resumen
-      </Link>
+      </a>
       <h1 className="font-display text-[clamp(30px,3.5vw,44px)] leading-[1.18] font-extrabold tracking-[-0.8px] text-ciruela">
         {titulo.toLocaleUpperCase("es-MX")}
       </h1>

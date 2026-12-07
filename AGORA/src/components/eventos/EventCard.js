@@ -1,4 +1,4 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 import { formatearFecha } from "../../lib/fecha";
 
 export default function EventCard({ evento }) {
@@ -27,12 +27,12 @@ export default function EventCard({ evento }) {
             </strong>
             <span className="mt-1 block text-[11px] text-[#916f7f]">Registros</span>
           </div>
-          <Link
+          <a
             href={`/eventos/${encodeURIComponent(evento.id)}`}
             className="inline-flex min-h-[43px] items-center justify-center gap-2 rounded-xl bg-coral px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#ed5d52]"
           >
             Administrar <i className="icon-right-open-big" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
     </article>

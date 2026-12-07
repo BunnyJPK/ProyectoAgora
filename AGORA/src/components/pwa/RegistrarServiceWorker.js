@@ -8,7 +8,7 @@ export default function RegistrarServiceWorker() {
 
     let montado = true;
     const ruta =
-      process.env.NODE_ENV === "development" ? "/sw.js?dev=1" : "/sw.js";
+      process.env.NODE_ENV === "development" ? "/sw.js?v=6&dev=1" : "/sw.js?v=6";
 
     // REGISTRO DEL SERVICE WORKER
     navigator.serviceWorker

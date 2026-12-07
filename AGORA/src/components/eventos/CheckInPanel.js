@@ -1,9 +1,9 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { registrarCheckin } from "../../actions/checkins";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { prepararEvento, registrarLectura } from "../../lib/acceso/cliente";
+import { useEventoLocal } from "../pwa/AccesoLocal";
 import AlertMessage from "../ui/AlertMessage";
 import EventPageHeader from "./EventPageHeader";
 import CameraScanner from "./CameraScanner";
@@ -12,28 +12,34 @@ export default function CheckInPanel({ evento, resultadoInicial = null }) {
   const [resultado, setResultado] = useState(resultadoInicial);
   const [codigo, setCodigo] = useState("");
   const [guardando, setGuardando] = useState(false);
-  const router = useRouter();
+  const { usuarioId, enLinea, datos } = useEventoLocal(evento.id);
+  const bloqueo = useRef(Boolean(resultadoInicial));
+  const [estadoLista, setEstadoLista] = useState("");
 
-  async function validarCodigo(eventoFormulario) {
-    eventoFormulario.preventDefault();
-    if (guardando || resultado || !codigo.trim()) return;
+  useEffect(() => {
+    if (!usuarioId || !enLinea) return;
+    let activo = true;
+    prepararEvento(usuarioId, evento.id).then(() => {
+      if (activo) setEstadoLista("");
+    }).catch(() => {
+      if (activo) setEstadoLista("No se pudo actualizar la lista del dispositivo.");
+    });
+    return () => { activo = false; };
+  }, [evento.id, usuarioId, enLinea]);
 
+  const validar = useCallback(async (valor) => {
+    if (bloqueo.current || !usuarioId || !valor.trim()) return;
+    bloqueo.current = true;
     setGuardando(true);
-
     try {
-      const respuesta = await registrarCheckin(evento.id, codigo);
-      setResultado(respuesta);
-      if (respuesta.estado === "success") router.refresh();
+      setResultado(await registrarLectura(usuarioId, evento.id, valor));
     } catch {
-      setResultado({
-        estado: "error",
-        titulo: "No se pudo validar la entrada",
-        descripcion: "Inténtalo nuevamente.",
-      });
+      setResultado({ estado: "error", titulo: "No se pudo validar la entrada", descripcion: "Vuelve a escanear la acreditación." });
     } finally {
       setGuardando(false);
     }
-  }
+  }, [usuarioId, evento.id]);
+
   const rutaEvento = `/eventos/${encodeURIComponent(evento.id)}`;
 
   return (
@@ -49,13 +55,18 @@ export default function CheckInPanel({ evento, resultadoInicial = null }) {
           <h2 className="font-display text-lg font-bold text-ciruela">Escáner QR</h2>
           <p className="mt-2 text-[13px] leading-6 text-[#927986]">Escanea la acreditación de cada asistente.</p>
 
-          <CameraScanner pausado={Boolean(resultado)} />
+          <CameraScanner pausado={guardando || Boolean(resultado)} alDetectar={validar} />
+          <p role="status" className="mt-3 text-xs text-[#806674]">
+            {datos?.catalogo ? "Lista local disponible · " + datos.asistentes.length + " asistentes." :
+              enLinea === false ? "Se necesita una lista local para validar sin conexión." : "La lista del evento se guarda al abrir Check-in con conexión."}
+            {estadoLista && " " + estadoLista}
+          </p>
 
           <details className="mt-5 rounded-xl border border-[#eee4e8] bg-[#fdfafa] px-4 py-4 sm:px-5">
             <summary className="cursor-pointer text-[13px] font-semibold text-ciruela focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
               Introducir código de acreditación
             </summary>
-            <form onSubmit={validarCodigo} className="mt-4 space-y-3">
+            <form onSubmit={(e) => { e.preventDefault(); validar(codigo); }} className="mt-4 space-y-3">
               <label htmlFor="codigo-acreditacion" className="block text-xs font-medium text-[#806674]">
                 Código de acreditación
               </label>
@@ -84,12 +95,12 @@ export default function CheckInPanel({ evento, resultadoInicial = null }) {
           </details>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={`${rutaEvento}/asistentes`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e9dee1] px-5 text-sm font-semibold text-ciruela transition-colors hover:border-coral">
+            <a href={`${rutaEvento}/asistentes`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e9dee1] px-5 text-sm font-semibold text-ciruela transition-colors hover:border-coral">
               <i className="icon-users" aria-hidden="true" /> Ver asistentes
-            </Link>
-            <Link href={`${rutaEvento}/offline`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e9dee1] px-5 text-sm font-semibold text-ciruela transition-colors hover:border-coral">
+            </a>
+            <a href={`${rutaEvento}/offline`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e9dee1] px-5 text-sm font-semibold text-ciruela transition-colors hover:border-coral">
               <i className="icon-wifi" aria-hidden="true" /> Modo offline
-            </Link>
+            </a>
           </div>
         </article>
 
@@ -120,7 +131,7 @@ export default function CheckInPanel({ evento, resultadoInicial = null }) {
           <button
             type="button"
             disabled={!resultado}
-            onClick={() => { setResultado(null); setCodigo(""); }}
+            onClick={() => { bloqueo.current = false; setResultado(null); setCodigo(""); }}
             className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ciruela px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <i className="icon-arrows-ccw" aria-hidden="true" />

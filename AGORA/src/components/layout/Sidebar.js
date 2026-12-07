@@ -1,7 +1,8 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 "use client";
 
 import { cerrarSesion } from "../../actions/auth";
-import Link from "next/link";
+import { limpiarCachePrivada } from "../pwa/cachePrivada";
 
 const opcionesGenerales = [
   { href: "/eventos", icono: "icon-right-open-big", texto: "Mis eventos" },
@@ -17,7 +18,7 @@ const seccionesEvento = [
 
 function EnlaceMenu({ href, icono, texto, activo, alNavegar }) {
   return (
-    <Link
+    <a
       href={href}
       onClick={alNavegar}
       aria-current={activo ? "page" : undefined}
@@ -25,11 +26,11 @@ function EnlaceMenu({ href, icono, texto, activo, alNavegar }) {
     >
       <i className={`${icono} w-4 text-center text-xs`} aria-hidden="true" />
       {texto}
-    </Link>
+    </a>
   );
 }
 
-export default function Sidebar({ menuAbierto, cerrarMenu, ruta, eventos, nombreOrganizador }) {
+export default function Sidebar({ usuarioId, menuAbierto, cerrarMenu, ruta, eventos, nombreOrganizador }) {
   const idEvento = ruta?.match(/^\/eventos\/([^/]+)/)?.[1];
   const evento = eventos.find((item) => item.id === idEvento) ?? null;
   const rutaEvento = evento ? `/eventos/${encodeURIComponent(evento.id)}` : null;
@@ -40,9 +41,9 @@ export default function Sidebar({ menuAbierto, cerrarMenu, ruta, eventos, nombre
       className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(290px,83vw)] flex-col overflow-y-auto bg-ciruela px-8 pt-9 pb-8 text-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-[260px] lg:shrink-0 lg:translate-x-0 lg:overflow-y-auto lg:px-10 lg:pt-11 lg:pb-9 ${menuAbierto ? "translate-x-0" : "-translate-x-full"}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <Link href="/eventos" onClick={cerrarMenu} aria-label="Ir a Mis eventos">
+        <a href="/eventos" onClick={cerrarMenu} aria-label="Ir a Mis eventos">
           <img src="/brand/agora_logo_main.png" alt="ÁGORA" className="block w-[150px]" />
-        </Link>
+        </a>
         <button
           type="button"
           onClick={cerrarMenu}
@@ -83,7 +84,15 @@ export default function Sidebar({ menuAbierto, cerrarMenu, ruta, eventos, nombre
         </span>
         <div>
           <strong className="block break-words text-[13px]">{nombreOrganizador}</strong>
-          <form action={cerrarSesion} className="mt-1.5">
+          <form action={cerrarSesion} className="mt-1.5" onSubmit={async (e) => {
+            // Limpiar antes de ejecutar la acción de servidor de cierre de sesión.
+            if (e.currentTarget.dataset.offlineLimpio) return;
+            e.preventDefault();
+            const form = e.currentTarget;
+            try { await limpiarCachePrivada(usuarioId); } catch { window.alert("No se pudo limpiar el caché local. Intenta nuevamente."); return; }
+            form.dataset.offlineLimpio = "1";
+            form.requestSubmit();
+          }}>
             <button type="submit" className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#ead5de] hover:text-white">
               <i className="icon-logout" aria-hidden="true" />
               Cerrar sesión

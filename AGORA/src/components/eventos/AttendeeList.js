@@ -2,11 +2,17 @@
 
 import { useRef, useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
+import { useEventoLocal } from "../pwa/AccesoLocal";
 import EventPageHeader from "./EventPageHeader";
 import AlertMessage from "../ui/AlertMessage";
 import descargarAcreditacionPNG from "../../lib/descargarAcreditacionPNG";
 
-function EstadoAcceso({ presente }) {
+function EstadoAcceso({ presente, pendiente }) {
+  if (pendiente) return (
+    <span className="inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+      Presente · por sincronizar
+    </span>
+  );
   return presente ? (
     <span className="inline-flex w-fit items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-800">
       <i className="icon-ok-circled" aria-hidden="true" /> Presente
@@ -55,7 +61,7 @@ function FilaAsistente({ asistente, evento }) {
           {asistente.correo}
         </span>
         <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto">
-          <EstadoAcceso presente={asistente.presente} />
+          <EstadoAcceso presente={asistente.presente} pendiente={asistente.pendiente} />
         </div>
         <span className="col-span-2 inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-xl border border-[#eadde3] px-4 text-xs font-semibold text-ciruela transition-colors group-hover:border-coral lg:col-auto">
           <i className="icon-user" aria-hidden="true" />
@@ -77,7 +83,7 @@ function FilaAsistente({ asistente, evento }) {
           </div>
           <div>
             <dt className="text-xs text-[#997d8b]">Acceso al evento</dt>
-            <dd className="mt-2"><EstadoAcceso presente={asistente.presente} /></dd>
+            <dd className="mt-2"><EstadoAcceso presente={asistente.presente} pendiente={asistente.pendiente} /></dd>
           </div>
         </dl>
         {abierta && asistente.qrToken && (
@@ -116,7 +122,13 @@ function FilaAsistente({ asistente, evento }) {
   );
 }
 
-export default function AttendeeList({ evento, asistentes }) {
+export default function AttendeeList({ evento, asistentes: servidor }) {
+  const { datos, enLinea } = useEventoLocal(evento.id);
+  const locales = new Map(datos?.asistentes.map(persona => [persona.id, persona]));
+  const asistentes = datos?.catalogo && enLinea === false ? datos.asistentes : servidor.map(persona => {
+    const local = locales.get(persona.id);
+    return local ? { ...persona, presente: persona.presente || local.presente, pendiente: local.pendiente } : persona;
+  });
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState("todos");
 

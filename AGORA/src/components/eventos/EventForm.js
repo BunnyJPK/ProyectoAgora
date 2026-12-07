@@ -1,15 +1,13 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import AlertMessage from "../ui/AlertMessage";
 import { guardarEvento, actualizarEvento } from "../../actions/eventos";
 
 const campo = "h-12 w-full rounded-xl border border-[#e9dee1] bg-white px-4 text-sm text-ciruela outline-none placeholder:text-[#b19ca5] focus:border-coral";
 
 export default function EventForm({ evento }) {
-  const router = useRouter();
   const editando = Boolean(evento);
   const [error, setError] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -24,7 +22,7 @@ export default function EventForm({ evento }) {
       const resultado = editando
         ? await actualizarEvento(evento.id, datos)
         : await guardarEvento(datos);
-      router.push(`/eventos/${encodeURIComponent(resultado.id)}`);
+      window.location.assign(`/eventos/${encodeURIComponent(resultado.id)}`);
     } catch {
       setError(true);
     } finally {
@@ -71,9 +69,9 @@ export default function EventForm({ evento }) {
       )}
 
       <div className="mt-9 flex flex-col-reverse gap-3 border-t border-[#eee4e8] pt-7 sm:flex-row sm:justify-end">
-        <Link href={editando ? `/eventos/${encodeURIComponent(evento.id)}` : "/eventos"} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#e9dee1] px-7 text-sm font-semibold text-ciruela transition-colors hover:bg-hueso">
+        <a href={editando ? `/eventos/${encodeURIComponent(evento.id)}` : "/eventos"} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#e9dee1] px-7 text-sm font-semibold text-ciruela transition-colors hover:bg-hueso">
           Cancelar
-        </Link>
+        </a>
         <button type="submit" disabled={enviando} className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-coral px-7 text-sm font-semibold text-white transition-colors hover:bg-[#ed5d52] disabled:cursor-wait disabled:opacity-70">
           <i className={enviando ? "icon-spin1" : editando ? "icon-ok-circled" : "icon-plus"} aria-hidden="true" />
           {enviando ? "Guardando..." : editando ? "Guardar cambios" : "Crear evento"}

@@ -1,11 +1,11 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- navegación de documento para el Service Worker */
 import EventForm from "../../../../components/eventos/EventForm";
 
 export default function CrearEventoPage() {
   return (
     <section className="max-w-[850px] motion-safe:animate-[aparecer_0.35s_ease-out_both]">
       <p className="mb-5 text-xs text-[#9b818b]">
-        <Link href="/eventos" className="hover:underline">Mis eventos</Link>
+        <a href="/eventos" className="hover:underline">Mis eventos</a>
         <span aria-hidden="true"> › </span>
         Crear evento
       </p>

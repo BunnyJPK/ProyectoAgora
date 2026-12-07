@@ -33,7 +33,15 @@ export async function proxy(request) {
     }
   );
 
-  await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  const ruta = request.nextUrl.pathname;
+  if (ruta === "/eventos" || ruta.startsWith("/eventos/")) {
+    const id = !error && data?.claims?.sub;
+    if (id) response.headers.set("X-Agora-Usuario", id);
+    // Private HTML is never reusable by a shared HTTP cache. The SW stores
+    // only local, account-scoped snapshots explicitly, for offline use.
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   return response;
 }
 

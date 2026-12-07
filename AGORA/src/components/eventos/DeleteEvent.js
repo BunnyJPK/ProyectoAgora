@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { eliminarEvento } from "../../actions/eventos";
 import AlertMessage from "../ui/AlertMessage";
 
 export default function DeleteEvent({ evento }) {
-  const router = useRouter();
   const [confirmando, setConfirmando] = useState(false);
   const [nombre, setNombre] = useState("");
   const [eliminando, setEliminando] = useState(false);
@@ -20,8 +18,7 @@ export default function DeleteEvent({ evento }) {
 
     try {
       await eliminarEvento(evento.id);
-      router.replace("/eventos");
-      router.refresh();
+      window.location.replace("/eventos");
     } catch {
       setError(true);
       setEliminando(false);
